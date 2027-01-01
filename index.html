@@ -96,7 +96,7 @@ async function imageToPDF(){let f=document.getElementById('pdffile').files[0];if
 function filterTools(){let q=document.getElementById('search').value.toLowerCase();document.querySelectorAll('.tool[data-key]').forEach(e=>e.style.display=e.dataset.key.includes(q)?'':'none')}
 function toast(s){let t=document.getElementById('toast');t.textContent=s;t.style.display='block';setTimeout(()=>t.style.display='none',2200)}
 async function trackEvent(slug,type){if(!db)return;try{await db.from('usage_events').insert({tool_slug:slug,event_type:type})}catch(e){console.debug('Usage tracking unavailable',e.message)}}
-async function syncVisibleTools(){if(!db)return;try{const {data,error}=await db.from('tools').select('slug,is_active');if(error)throw error;const states=new Map((data||[]).map(x=>[x.slug,x.is_active]));document.querySelectorAll('.tool[data-slug]').forEach(card=>{if(states.has(card.dataset.slug))card.style.display=states.get(card.dataset.slug)?'':'none'})}catch(e){console.warn('Could not sync tools',e.message)}}
+async function syncVisibleTools(){if(!db)return;try{const {data,error}=await db.rpc('get_public_tool_states');if(error)throw error;const states=new Map((data||[]).map(x=>[x.slug,x.is_active]));document.querySelectorAll('.tool[data-slug]').forEach(card=>{if(states.has(card.dataset.slug))card.style.display=states.get(card.dataset.slug)?'':'none'})}catch(e){console.warn('Could not sync tools',e.message)}}
 async function openAdmin(){
  const box=document.getElementById('adminBox');box.classList.add('active');box.scrollIntoView({behavior:'smooth'});
  if(!db){document.getElementById('adminTools').textContent='تعذر الاتصال بقاعدة البيانات.';return}
